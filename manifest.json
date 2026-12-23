@@ -1,0 +1,2 @@
+{"name":"Kyoto Radio","short_name":"Kyoto Radio","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#f3b7a6","theme_color":"#f3b7a6",
+"icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
