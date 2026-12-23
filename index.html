@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kyoto Radio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3b7a6">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--sky:#f3b7a6;--moon:#fff4e0;--ink:#0f343d;--water:#0f343d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--water);color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif}
+main{min-height:100dvh;display:flex;flex-direction:column}
+#scene{position:relative;flex:1 0 400px;background:var(--sky);overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:calc(24px + env(safe-area-inset-top)) 20px 0}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:650;letter-spacing:-.02em}
+#scene p{margin:6px 0 0;text-align:center}
+#hills{position:absolute;left:0;bottom:0;width:100%;height:46%}
+#play{position:relative;z-index:1;margin:auto;width:188px;height:188px;border:0;border-radius:50%;background:var(--moon);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#play::before,#play::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--moon);opacity:0}
+.playing #play::before,.playing #play::after{animation:ring 7s ease-out infinite}
+.playing #play::after{animation-delay:3.5s}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+#play svg{width:72px;height:72px;fill:currentColor}
+#play .b,.on #play .a{display:none}.on #play .b{display:block}
+.connecting #play svg{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
+#panel{width:100%;max-width:520px;margin:0 auto;color:#fff4e0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+#status{margin:0 0 20px;font-size:20px;font-weight:600;text-align:center;min-height:29px}
+#sl{margin:0 0 8px}
+#sleep{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#sleep button{min-height:48px;border:0;border-radius:24px;background:#1f5560;color:inherit;font:inherit;cursor:pointer}
+#sleep button[aria-pressed=true]{background:var(--sky);color:var(--ink);font-weight:600}
+label{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:14px;cursor:pointer}
+input{width:24px;height:24px;accent-color:var(--sky)}
+a{color:var(--sky);display:inline-block;padding:10px 0}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style></head><body><main id="app">
+<section id="scene"><h1>Kyoto Radio</h1><p>Japanese ambient and new age, 24/7</p>
+<svg id="hills" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#d98f8b" d="M0 120Q70 40 140 95T270 70T400 110V300H0z"/>
+<path fill="#5d7f88" d="M0 190Q60 110 130 160T260 140T400 175V300H0z"/>
+<path fill="#2b6470" d="M0 235Q90 180 170 225T310 205T400 232V300H0z"/>
+<path fill="#0f343d" d="M0 285Q110 255 210 280T400 272V300H0z"/></svg>
+<button id="play" aria-label="Play"><svg class="a" viewBox="0 0 24 24"><path d="M8 4.5v15l12-7.5z"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></section>
+<section id="panel"><p id="status" role="status">Tap the moon to listen</p>
+<p id="sl">Sleep timer</p><div id="sleep"></div>
+<label for="auto">Start playing when I open the app<input type="checkbox" id="auto"></label>
+<a href="https://www.thekyotoconnection.com/radio/" target="_blank" rel="noopener">Station website, chat and donations</a></section></main>
+<script>{
+// The station's own stream. If it ever moves, change this line.
+const STREAM='https://server.laradio.online:59009/live';
+const $=i=>document.getElementById(i),app=$('app'),audio=new Audio();
+audio.preload='none';
+let wanted=false,tries=0,retry=0,lastT=0,lastMove=0,sleepAt=0,mins=0;
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const ms=navigator.mediaSession;
+
+function show(cls,text){
+  app.className=cls+(wanted?' on':'');
+  $('status').textContent=text;
+  $('play').setAttribute('aria-label',wanted?'Pause':'Play');
+  if(ms)ms.playbackState=wanted?'playing':'paused';
+}
+// Always reconnects, so pressing play returns you to the live moment.
+function connect(){
+  clearTimeout(retry);retry=0;
+  lastT=0;lastMove=Date.now();
+  audio.src=STREAM;
+  show('connecting',tries?'Reconnecting…':'Connecting…');
+  audio.play().catch(e=>{if(e.name==='NotAllowedError'){wanted=false;show('','Tap the moon to listen')}});
+}
+function start(){wanted=true;tries=0;audio.volume=1;connect()}
+function stop(text='Paused'){
+  wanted=false;clearTimeout(retry);retry=0;audio.pause();setSleep(0);show('',text);
+}
+function lost(){
+  if(!wanted||retry)return;
+  tries++;
+  show('connecting',navigator.onLine===false?'Waiting for a connection…':tries>3?"Can't reach the station. Still trying…":'Reconnecting…');
+  retry=setTimeout(connect,Math.min(30000,1000*2**tries));
+}
+audio.addEventListener('playing',()=>{if(wanted){tries=0;show('playing','Live')}});
+audio.addEventListener('waiting',()=>{if(wanted&&!retry)show('connecting','Buffering…')});
+audio.addEventListener('error',lost);
+audio.addEventListener('ended',lost);
+// A phone call or another app paused us.
+audio.addEventListener('pause',()=>{if(wanted&&!audio.ended&&!audio.error&&!retry)stop()});
+addEventListener('online',()=>{if(wanted&&retry){tries=0;connect()}});
+
+function setSleep(m){
+  mins=m;sleepAt=m?Date.now()+m*60000:0;audio.volume=1;
+  for(const b of $('sleep').children)b.setAttribute('aria-pressed',+b.dataset.m===m);
+  label();
+}
+function label(){
+  const left=Math.ceil((sleepAt-Date.now())/60000);
+  $('sl').textContent=sleepAt?`Sleep timer: ${left} min left`:'Sleep timer';
+}
+$('sleep').innerHTML=[0,30,60,90].map(m=>`<button data-m="${m}">${m?m+' min':'Off'}</button>`).join('');
+$('sleep').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const m=+b.dataset.m;if(m&&!wanted)start();setSleep(m);
+});
+setInterval(()=>{
+  const now=Date.now();
+  if(sleepAt){
+    const left=sleepAt-now;
+    if(left<=0)return stop('Goodnight');
+    audio.volume=Math.min(1,left/30000); // fade over the last 30 seconds
+    label();
+  }
+  if(wanted&&!retry){
+    if(audio.currentTime!==lastT){lastT=audio.currentTime;lastMove=now}
+    else if(now-lastMove>20000)lost(); // silently stuck
+  }
+},1000);
+
+$('play').addEventListener('click',()=>wanted?stop():start());
+if(ms){
+  if(self.MediaMetadata)ms.metadata=new MediaMetadata({title:'Live',artist:'The Kyoto Connection Radio',artwork:[{src:new URL('icon.png',location.href).href,sizes:'512x512',type:'image/png'}]});
+  for(const[a,f]of[['play',start],['pause',()=>stop()],['stop',()=>stop()]])try{ms.setActionHandler(a,f)}catch{}
+}
+$('auto').checked=store.get('autoplay')==='1';
+$('auto').addEventListener('change',e=>store.set('autoplay',e.target.checked?'1':'0'));
+setSleep(0);
+if($('auto').checked)start();
+}</script></body></html>
