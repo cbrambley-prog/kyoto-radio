@@ -1,50 +1,56 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Kyoto Radio</title><script src="now.js" defer></script>
+<title>The Kyoto Connection</title><script src="now.js" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3b7a6">
+<meta name="theme-color" content="#1a2550">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
-:root{--sky:#f3b7a6;--moon:#fff4e0;--ink:#0f343d;--water:#0f343d}
+/* Before dawn, then daylight once playing (.on) */
+#app{--s1:#1a2550;--s2:#2f3568;--s3:#64447a;--s4:#b3506c;--sun:#d9402f;--water:#131c40;--land:#1b2045;--ink:#fff3e2;--chip:#2b3766}
+#app.on{--s1:#8ecbdc;--s2:#bfdcd6;--s3:#fbcf9b;--s4:#f9a56c;--sun:#d9302a;--water:#124a68;--land:#2d5f73;--ink:#10263f;--chip:#1f6484}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--water);color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif}
-main{min-height:100dvh;display:flex;flex-direction:column}
-#scene{position:relative;flex:1 0 400px;background:var(--sky);overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:calc(24px + env(safe-area-inset-top)) 20px 0}
-h1{margin:0;font-size:32px;line-height:1.05;font-weight:650;letter-spacing:-.02em}
-#scene p{margin:6px 0 0;text-align:center}
-#hills{position:absolute;left:0;bottom:0;width:100%;height:46%}
-#play{position:relative;z-index:1;margin:auto;width:188px;height:188px;border:0;border-radius:50%;background:var(--moon);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-#play::before,#play::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--moon);opacity:0}
-.playing #play::before,.playing #play::after{animation:ring 7s ease-out infinite}
-.playing #play::after{animation-delay:3.5s}
-@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
-#play svg{width:72px;height:72px;fill:currentColor}
+body{margin:0;background:#131c40;color:#fff3e2;font:16px/1.4 'Zen Kaku Gothic New',system-ui,Roboto,sans-serif}
+main,main *{transition:background-color 3s,color 3s,fill 3s,transform 4s cubic-bezier(.2,.7,.2,1)}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--water)}
+#sky{position:relative;flex:1 0 330px;overflow:hidden;background:var(--s1);container-type:size}
+#sky>i{position:absolute;left:0;right:0;bottom:0}
+header{position:relative;z-index:1;padding:calc(30px + env(safe-area-inset-top)) 12px 0;text-align:center;color:var(--ink);font-weight:500}
+h1{margin:0;font:800 min(33px,8.4vw)/1.1 'Shippori Mincho',serif}
+header p{margin:6px 0 0}
+#play{position:absolute;left:50%;bottom:9cqh;width:min(210px,49cqh);height:min(210px,49cqh);margin-left:calc(min(210px,49cqh)/-2);padding:0;border:0;border-radius:50%;background:var(--sun);color:#fff3e2;cursor:pointer;display:grid;place-items:center;transform:translateY(46%)}
+.on #play{transform:none}
+#play svg{width:72px;height:72px;fill:currentColor;transform:translateY(-30px)}
+.on #play svg{transform:none}
 #play .b,.on #play .a{display:none}.on #play .b{display:block}
 .connecting #play svg{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
-#panel{width:100%;max-width:520px;margin:0 auto;color:#fff4e0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
-#status{margin:0 0 20px;font-size:20px;font-weight:600;text-align:center;min-height:29px}
+#land{position:absolute;left:0;bottom:-1px;width:100%;height:46px;fill:var(--land);pointer-events:none}
+#bars{display:grid;justify-items:center;align-items:start;grid-auto-rows:15px;padding-top:6px}
+#bars i{border-radius:6px;background:var(--sun);animation:drift 6s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateX(-5px) scaleX(.94)}50%{transform:translateX(5px) scaleX(1.05)}}
+#panel{width:100%;max-width:520px;margin:0 auto;padding:4px 20px calc(18px + env(safe-area-inset-bottom))}
+#status{text-align:center}
 #sl{margin:0 0 8px}
 #sleep{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#sleep button{min-height:48px;border:0;border-radius:24px;background:#1f5560;color:inherit;font:inherit;cursor:pointer}
-#sleep button[aria-pressed=true]{background:var(--sky);color:var(--ink);font-weight:600}
-label{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:14px;cursor:pointer}
-input{width:24px;height:24px;accent-color:var(--sky)}
-a{color:var(--sky);display:inline-block;padding:10px 0}
+#sleep button{min-height:46px;padding:0;border:0;border-radius:23px;background:var(--chip);color:inherit;font:inherit;font-weight:500;cursor:pointer}
+#sleep button[aria-pressed=true]{background:#ffd9b0;color:#10263f;font-weight:700}
+label{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:8px;cursor:pointer}
+input{width:24px;height:24px;margin:0;accent-color:#d9302a}
+a{color:#ffd9b0;display:inline-block;padding:10px 0}
+small{display:block;font-size:14px}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){main,main *{animation:none!important;transition:none!important}}
 </style></head><body><main id="app">
-<section id="scene"><h1>Kyoto Radio</h1><p>Japanese ambient and new age, 24/7</p>
-<svg id="hills" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
-<path fill="#d98f8b" d="M0 120Q70 40 140 95T270 70T400 110V300H0z"/>
-<path fill="#5d7f88" d="M0 190Q60 110 130 160T260 140T400 175V300H0z"/>
-<path fill="#2b6470" d="M0 235Q90 180 170 225T310 205T400 232V300H0z"/>
-<path fill="#0f343d" d="M0 285Q110 255 210 280T400 272V300H0z"/></svg>
-<button id="play" aria-label="Play"><svg class="a" viewBox="0 0 24 24"><path d="M8 4.5v15l12-7.5z"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></section>
-<section id="panel"><p id="status" role="status">Tap the moon to listen</p>
+<section id="sky"><i style="height:65%;background:var(--s2)"></i><i style="height:39%;background:var(--s3)"></i><i style="height:20%;background:var(--s4)"></i>
+<header><h1>The Kyoto Connection</h1><p>Japanese ambient and new age, 24/7</p></header>
+<button id="play" aria-label="Play"><svg class="a" viewBox="0 0 24 24"><path d="M7 3.5v17l14-8.5z"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<svg id="land" viewBox="0 0 390 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18C22 10 40 20 62 27S98 38 116 46H0zM390 8C368 6 352 20 334 26S300 38 284 46H390z"/></svg></section>
+<div id="bars" aria-hidden="true"></div>
+<section id="panel"><p id="status" role="status">Tap the sun to listen</p>
 <p id="sl">Sleep timer</p><div id="sleep"></div>
 <label for="auto">Start playing when I open the app<input type="checkbox" id="auto"></label>
-<a href="https://www.thekyotoconnection.com/radio/" target="_blank" rel="noopener">Station website, chat and donations</a></section></main>
+<a href="https://www.thekyotoconnection.com/radio/" target="_blank" rel="noopener">Station website, chat and donations</a>
+<small>Unofficial player, not run by the station</small></section></main>
 <script>{
 // The station's own stream. If it ever moves, change this line.
 const STREAM='https://server.laradio.online:59009/live';
@@ -58,6 +64,7 @@ function show(cls,text){
   app.className=cls+(wanted?' on':'');
   $('status').textContent=text;
   $('play').setAttribute('aria-label',wanted?'Pause':'Play');
+  document.querySelector('meta[name=theme-color]').content=wanted?'#8ecbdc':'#1a2550';
   if(ms)ms.playbackState=wanted?'playing':'paused';
 }
 // Always reconnects, so pressing play returns you to the live moment.
@@ -66,7 +73,7 @@ function connect(){
   lastT=0;lastMove=Date.now();
   audio.src=STREAM;
   show('connecting',tries?'Reconnecting…':'Connecting…');
-  audio.play().catch(e=>{if(e.name==='NotAllowedError'){wanted=false;show('','Tap the moon to listen')}});
+  audio.play().catch(e=>{if(e.name==='NotAllowedError'){wanted=false;show('','Tap the sun to listen')}});
 }
 function start(){wanted=true;tries=0;audio.volume=1;connect()}
 function stop(text='Paused'){
@@ -95,6 +102,7 @@ function label(){
   const left=Math.ceil((sleepAt-Date.now())/60000);
   $('sl').textContent=sleepAt?`Sleep timer: ${left} min left`:'Sleep timer';
 }
+$('bars').innerHTML=[196,172,184,150,128,138,96,62].map((w,i)=>`<i style="width:${w}px;height:${9-i*.6}px;animation-delay:${-i*.9}s"></i>`).join('');
 $('sleep').innerHTML=[0,30,60,90].map(m=>`<button data-m="${m}">${m?m+' min':'Off'}</button>`).join('');
 $('sleep').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
