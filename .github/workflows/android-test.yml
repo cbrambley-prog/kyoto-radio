@@ -36,9 +36,8 @@ jobs:
           adb install KyotoConnection.apk
           adb logcat -c
           adb shell am start -W -n $P/.MainActivity
-          sleep 15
-          screen opened
-          B=$(tr '>' '\n' < ui.xml | grep 'content-desc="Play"\|text="Play"' | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | tr '\n' ' ')
+          for i in 1 2 3 4 5 6 7 8 9 10; do sleep 8; screen "opened, look $i"; grep -q '"Play"' ui.xml && break; done
+          B=$(tr '>' '\n' < ui.xml | grep 'content-desc="Play"\|text="Play"' | grep -oE 'bounds="[^"]+"' | grep -oE '[0-9]+' | head -4 | tr '\n' ' ')
           say "play button: $B"
           set -- $B
           if [ -n "$4" ]; then adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else adb shell cmd media_session dispatch play; fi
@@ -54,7 +53,7 @@ jobs:
           adb shell cmd media_session dispatch pause; sleep 5; state paused
           say "crashes: $(adb logcat -d -b crash | grep -c "$P")"
           adb logcat -d -b crash | tail -40 | tee -a "$GITHUB_STEP_SUMMARY"
-          adb logcat -d | grep -E "ExoPlayerImplInternal|chromium.*CONSOLE|ForegroundService" | tail -25 | tee -a "$GITHUB_STEP_SUMMARY"
+          adb logcat -d | grep -E "ExoPlayerImplInternal|chromium.*CONSOLE" | tail -15 | tee -a "$GITHUB_STEP_SUMMARY"
           say '```'
           END
         env:
