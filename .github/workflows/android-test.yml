@@ -14,6 +14,7 @@ jobs:
         run: |
           gh release download android --repo "$GITHUB_REPOSITORY" --pattern KyotoConnection.apk
           sudo chmod 666 /dev/kvm
+          sudo apt-get install -y -q tesseract-ocr
           cat > test.sh <<'END'
           P=io.github.cbrambleyprog.kyotoradio
           say() { echo "$@" | tee -a "$GITHUB_STEP_SUMMARY"; }
@@ -26,6 +27,8 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
             adb shell cat /sdcard/ui.xml > ui.xml
             say "[$1] on screen: $(grep -oE '(text|content-desc)="[^"]+"' ui.xml | tr '\n' ' ')"
+            adb exec-out screencap -p > screen.png
+            say "[$1] in the picture: $(tesseract screen.png - --psm 11 2>/dev/null | grep . | tr '\n' '|')"
           }
           say '```'
           say "$(ls -l KyotoConnection.apk)"
